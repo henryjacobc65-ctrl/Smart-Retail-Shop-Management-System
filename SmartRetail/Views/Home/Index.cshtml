@@ -1,0 +1,57 @@
+@model SmartRetail.Models.DashboardViewModel
+@{ var pct = Model.YesterdaySales == 0 ? (Model.TodaySales > 0 ? 100m : 0m) : Math.Round((Model.TodaySales - Model.YesterdaySales) / Model.YesterdaySales * 100, 1); }
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#0F5257">
+    <div class="stat-ic" style="background:#EAF4F3;color:#0F5257"><i class="fa-solid fa-box-open"></i></div>
+    <div><div class="stat-num">@Model.TotalProducts.ToString("N0")</div><div class="stat-lbl">Total Products</div>
+    <span class="trend up">+@Model.NewProductsThisMonth new this month</span></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#E8A33D">
+    <div class="stat-ic" style="background:#FDF0D9;color:#9A6200"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+    <div><div class="stat-num">Rs@(Model.TodaySales.ToString("N0"))</div><div class="stat-lbl">Today's Sales</div>
+    <span class="trend @(pct >= 0 ? "up" : "warn")">@(pct >= 0 ? "+" : "")@pct% vs yesterday</span></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#1565C0">
+    <div class="stat-ic" style="background:#E7F0FD;color:#1565C0"><i class="fa-solid fa-users"></i></div>
+    <div><div class="stat-num">@Model.TotalCustomers.ToString("N0")</div><div class="stat-lbl">Total Customers</div>
+    <span class="trend up">+@Model.NewCustomersThisMonth new this month</span></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#B42318">
+    <div class="stat-ic" style="background:#FDE8E8;color:#B42318"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div><div class="stat-num">@Model.LowStockCount</div><div class="stat-lbl">Low Stock</div>
+    <span class="trend warn">@Model.PendingSaleCount pending bills</span></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="sr-card h-100">
+    <div class="sr-card-h"><h5>Sales Overview</h5><span class="sr-badge badge-pay">Last 7 days</span></div>
+    <div class="sr-card-b"><div style="height:260px"><canvas id="salesChart"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="sr-card h-100">
+    <div class="sr-card-h"><h5>Sales by Category</h5></div>
+    <div class="sr-card-b"><div style="height:260px;display:flex;justify-content:center"><canvas id="catChart"></canvas></div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="sr-card">
+    <div class="sr-card-h"><h5>Recent Sales</h5><a asp-controller="Sales" asp-action="Index" class="btn btn-sm btn-ghost">View all</a></div>
+    <div class="tbl-wrap"><table class="sr-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead>
+    <tbody>
+    @if(!Model.RecentSales.Any()){<tr><td colspan="6"><div class="empty"><i class="fa-solid fa-receipt"></i><strong>No Sales Yet</strong><br/>Your completed bills will appear here.</div></td></tr>}
+    @foreach(var s in Model.RecentSales){
+      <tr><td style="font-weight:700">@s.InvoiceNo</td><td>@s.CustomerName</td><td style="color:#8A94A6">@s.Date.ToString("dd MMM, hh:mm tt")</td>
+      <td style="font-weight:700">Rs@(s.Amount.ToString("N0"))</td>
+      <td><span class="sr-badge badge-pay">@s.PaymentMethod</span></td>
+      <td>@if(s.Status=="Completed"){<span class="sr-badge badge-in">Completed</span>}else{<span class="sr-badge badge-low">Pending</span>}</td></tr>}
+    </tbody></table></div>
+  </div></div>
+  <div class="col-lg-5"><div class="sr-card">
+    <div class="sr-card-h"><h5>Low Stock Products</h5><a asp-controller="Inventory" asp-action="Index" class="btn btn-sm btn-ghost">Manage</a></div>
+    <div class="p-2">
+    @if(!Model.LowStockProducts.Any()){<div class="empty"><i class="fa-solid fa-circle-check"></i><strong>All Good</strong><br/>Every product is above its minimum stock.</div>}
+    @foreach(var p in Model.LowStockProducts){
+      <div class="d-flex align-items-center gap-2 p-2" style="border-bottom:1px dashed var(--line)">
+        <span class="p-icon" style="background:@p.Color"><i class="fa-solid @p.Icon"></i></span>
+        <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.2px">@p.Name</div>
+        <div style="font-size:12px;color:#8A94A6">Stock: <strong style="color:#B42318">@p.Stock</strong> / Min @p.MinStock</div></div>
+        @if(p.Stock<=0){<span class="sr-badge badge-out">Out</span>}else{<span class="sr-badge badge-low">Low</span>}
+        <a asp-controller="Inventory" asp-action="Index" class="btn btn-sm btn-teal">Restock</a>
+      </div>}
+    </div>
+  </div></div>
+</div>
+@section Scripts{<script src="~/js/dashboard.js" asp-append-version="true"></script>}

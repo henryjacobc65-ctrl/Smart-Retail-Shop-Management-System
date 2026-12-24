@@ -1,0 +1,36 @@
+@model List<SmartRetail.Models.Category>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="stat-card" style="--sc:#0F5257"><div class="stat-ic" style="background:#EAF4F3;color:#0F5257"><i class="fa-solid fa-layer-group"></i></div><div><div class="stat-num">@Model.Count</div><div class="stat-lbl">Total Categories</div></div></div></div>
+  <div class="col-md-8"><div class="sr-card"><div class="sr-card-b d-flex gap-2 flex-wrap align-items-center">
+    <form method="get" class="d-flex gap-2" style="flex:1;min-width:220px"><div class="search-pill" style="flex:1"><i class="fa-solid fa-magnifying-glass"></i><input name="search" value="@ViewBag.Search" placeholder="Search categories..." /></div><button class="btn btn-ghost">Search</button></form>
+    @if (User.IsInRole("Admin")) { <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#addCat"><i class="fa-solid fa-plus me-1"></i> Add Category</button> }  </div></div></div>
+</div>
+@if(!Model.Any()){<div class="sr-card"><div class="empty"><i class="fa-solid fa-layer-group"></i><strong>No Categories Found</strong><br/>Try a different search.<br/><a asp-action="Index" class="btn btn-sm btn-teal mt-2">Clear Search</a></div></div>}
+<div class="row g-3">
+@foreach(var c in Model){
+  <div class="col-md-6 col-xl-4"><div class="cat-card">
+    <div class="d-flex gap-3 align-items-center mb-2"><span class="cat-ic" style="background:@c.Color"><i class="fa-solid @c.Icon"></i></span>
+      <div style="flex:1"><div style="font-weight:800;font-size:15px">@c.Name</div><div style="font-size:12.5px;color:#8A94A6">@c.ProductCount products</div></div>
+      <div class="dropdown"><button class="icon-btn" data-bs-toggle="dropdown"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#edit-@c.Id"><i class="fa-solid fa-pen me-2"></i>Edit</button></li>
+          @if (User.IsInRole("Admin")) { <li><form asp-action="Delete" asp-route-id="@c.Id" method="post" data-confirm="Delete category '@c.Name'?">@Html.AntiForgeryToken()<button class="dropdown-item text-danger"><i class="fa-solid fa-trash-can me-2"></i>Delete</button></form></li> }
+        </ul></div></div>
+    <p style="font-size:13px;color:#5b6572;min-height:36px">@c.Description</p>
+    <a asp-controller="Products" asp-action="Index" asp-route-category="@c.Name" class="btn btn-sm btn-ghost w-100">View Products <i class="fa-solid fa-arrow-right ms-1"></i></a>
+  </div></div>
+  <div class="modal fade" id="edit-@c.Id" tabindex="-1"><div class="modal-dialog"><form asp-action="Edit" method="post" class="modal-content">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@c.Id" />
+    <div class="modal-header"><h5 class="modal-title">Edit Category</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+    <div class="modal-body"><label class="form-label">Name</label><input name="name" class="form-control mb-2" value="@c.Name" required /><label class="form-label">Description</label><input name="description" class="form-control" value="@c.Description" /></div>
+    <div class="modal-footer"><button class="btn btn-ghost" data-bs-dismiss="modal" type="button">Cancel</button><button class="btn btn-teal" type="submit">Save</button></div>
+  </form></div></div>
+}
+</div>
+<div class="modal fade" id="addCat" tabindex="-1"><div class="modal-dialog"><form asp-action="Create" method="post" class="modal-content">
+  @Html.AntiForgeryToken()
+  <div class="modal-header"><h5 class="modal-title">Add Category</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+  <div class="modal-body"><label class="form-label">Name *</label><input name="name" class="form-control mb-2" required placeholder="e.g. Bakery" /><label class="form-label">Description</label><input name="description" class="form-control" placeholder="Short description" /></div>
+  <div class="modal-footer"><button class="btn btn-ghost" data-bs-dismiss="modal" type="button">Cancel</button><button class="btn btn-teal" type="submit">Add Category</button></div>
+</form></div></div>

@@ -1,0 +1,81 @@
+@model SmartRetail.Models.ShopSetting
+@{ var me = (SmartRetail.Models.User)ViewBag.Me; var users = (List<SmartRetail.Models.User>)ViewBag.Users; }
+<div class="row g-3">
+<div class="col-lg-6">
+  <form method="post" asp-action="Save"><div class="sr-card mb-3"><div class="sr-card-h"><h5><i class="fa-solid fa-store me-2" style="color:var(--teal)"></i>Shop Information</h5></div><div class="sr-card-b">
+    @Html.AntiForgeryToken()
+    <div class="row g-3">
+      <div class="col-12"><label class="form-label">Shop Name *</label><input name="shopName" class="form-control" value="@Model.ShopName" required /></div>
+      <div class="col-md-6"><label class="form-label">Phone</label><input name="shopPhone" class="form-control" value="@Model.Phone" /></div>
+      <div class="col-md-6"><label class="form-label">Email</label><input name="shopEmail" type="email" class="form-control" value="@Model.Email" /></div>
+      <div class="col-12"><label class="form-label">Address</label><textarea name="shopAddress" class="form-control" rows="2">@Model.Address</textarea></div>
+      <div class="col-12"><label class="form-label">GST Number</label><input name="gstNumber" class="form-control" value="@Model.GstNumber" /></div>
+    </div>
+  </div></div>
+  <div class="sr-card"><div class="sr-card-h"><h5><i class="fa-solid fa-user me-2" style="color:var(--teal)"></i>My Profile</h5></div><div class="sr-card-b">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Name</label><input name="name" class="form-control" value="@me?.Name" /></div>
+      <div class="col-md-6"><label class="form-label">Role</label><input class="form-control" value="@me?.Role" disabled /></div>
+      <div class="col-12"><label class="form-label">Login Email</label><input name="email" type="email" class="form-control" value="@me?.Email" /></div>
+    </div>
+    <div class="d-flex gap-2 mt-3"><button type="reset" class="btn btn-ghost flex-fill">Reset</button>
+      <button type="submit" class="btn btn-teal flex-fill"><i class="fa-solid fa-floppy-disk me-1"></i> Save Changes</button></div>
+  </div></div>
+  </form>
+</div>
+<div class="col-lg-6">
+  <form method="post" asp-action="ChangePassword" class="sr-card mb-3">@Html.AntiForgeryToken()
+    <div class="sr-card-h"><h5><i class="fa-solid fa-lock me-2" style="color:var(--teal)"></i>Change Password</h5></div>
+    <div class="sr-card-b"><div class="row g-3">
+      <div class="col-12"><label class="form-label">Current Password *</label><input name="currentPassword" type="password" class="form-control" required /></div>
+      <div class="col-md-6"><label class="form-label">New Password *</label><input name="newPassword" type="password" class="form-control" minlength="6" required /></div>
+      <div class="col-md-6"><label class="form-label">Confirm Password *</label><input name="confirmPassword" type="password" class="form-control" minlength="6" required /></div>
+      <div class="col-12" style="font-size:12.5px;color:#8A94A6">Minimum 6 characters. Stored as a PBKDF2 hash, never plain text.</div>
+    </div>
+    <button class="btn btn-teal w-100 mt-3"><i class="fa-solid fa-key me-1"></i> Update Password</button></div>
+  </form>
+  @if (users != null)
+  {
+  <div class="sr-card"><div class="sr-card-h"><h5><i class="fa-solid fa-users-gear me-2" style="color:var(--teal)"></i>User Management</h5>
+    <button class="btn btn-sm btn-teal" data-bs-toggle="modal" data-bs-target="#addUser"><i class="fa-solid fa-plus me-1"></i>Add User</button></div>
+    <div class="tbl-wrap"><table class="sr-table"><thead><tr><th>User</th><th>Email</th><th>Role</th><th style="text-align:right">Actions</th></tr></thead>
+    <tbody>
+    @foreach (var u in users)
+    {
+      <tr>
+        <td><strong>@u.Name</strong>@if (u.UserId == me?.UserId) { <span class="sr-badge badge-pay ms-1">you</span> }</td>
+        <td style="color:#8A94A6">@u.Email</td>
+        <td><span class="sr-badge @(u.Role == "Admin" ? "badge-in" : "badge-low")">@u.Role</span></td>
+        <td style="text-align:right;white-space:nowrap">
+        @if (u.UserId != me?.UserId)
+        {
+          <form asp-action="SetRole" method="post" style="display:inline-block" asp-route-id="@u.UserId" asp-route-role="@(u.Role == "Admin" ? "Staff" : "Admin")">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-sm btn-ghost">Make @(u.Role == "Admin" ? "Staff" : "Admin")</button>
+          </form>
+          <form asp-action="DeleteUser" method="post" style="display:inline" asp-route-id="@u.UserId" data-confirm="Delete user '@u.Name'?">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-sm btn-ghost text-danger"><i class="fa-solid fa-trash-can"></i></button>
+          </form>
+        }
+        </td>
+      </tr>
+    }
+    </tbody></table></div>
+  </div>
+  }
+</div>
+</div>
+@if (users != null)
+{
+<div class="modal fade" id="addUser" tabindex="-1"><div class="modal-dialog"><form asp-action="AddUser" method="post" class="modal-content">@Html.AntiForgeryToken()
+  <div class="modal-header"><h5 class="modal-title">Add User</h5><button class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+  <div class="modal-body"><div class="row g-3">
+    <div class="col-12"><label class="form-label">Name *</label><input name="name" class="form-control" required /></div>
+    <div class="col-12"><label class="form-label">Email *</label><input name="email" type="email" class="form-control" required /></div>
+    <div class="col-md-7"><label class="form-label">Password *</label><input name="password" type="password" class="form-control" minlength="6" required /></div>
+    <div class="col-md-5"><label class="form-label">Role</label><select name="role" class="form-select"><option>Staff</option><option>Admin</option></select></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-ghost" data-bs-dismiss="modal" type="button">Cancel</button><button class="btn btn-teal" type="submit">Add User</button></div>
+</form></div></div>
+}

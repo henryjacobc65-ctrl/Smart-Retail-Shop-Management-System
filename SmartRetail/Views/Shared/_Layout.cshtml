@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>@ViewData["Title"] - Smart Retail Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar">
+<div class="brand-block"><div class="brand-mark"><i class="fa-solid fa-store"></i></div><div><div class="brand-name brand-font">Smart Retail</div><div class="brand-sub">Smart Retail Store</div></div></div>
+<partial name="_Sidebar" />
+<div class="side-foot">@{
+    var uname = User?.Identity?.Name ?? "User";
+    var up = uname.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+    var uini = up.Length == 0 ? "U" : (up.Length == 1 ? up[0].Substring(0,1).ToUpper() : (up[0][0].ToString() + up[1][0].ToString()).ToUpper());
+    var urole = User?.IsInRole("Admin") == true ? "Administrator" : "Staff";
+}<div class="user-mini"><div class="avatar">@uini</div><div style="flex:1;min-width:0"><div style="color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@uname</div><div style="font-size:11px;color:#9AA6B8">@urole</div></div><a asp-controller="Home" asp-action="Logout" style="color:#9AA6B8" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a></div></div>
+</aside>
+<div id="sidebarOverlay"></div>
+<div class="main-wrap">
+<partial name="_Topbar" />
+<div class="content">
+@if (TempData["Success"] != null) { <div class="alert alert-success auto-dim" style="border-radius:12px"><i class="fa-solid fa-circle-check me-2"></i>@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger auto-dim" style="border-radius:12px"><i class="fa-solid fa-circle-xmark me-2"></i>@TempData["Error"]</div> }
+@RenderBody()
+<div class="footer-note">Smart Retail Store &middot; Smart Retail Shop Management System &middot; M.Sc. IT Project (ASP.NET Core MVC + EF Core + SQL Server)</div>
+</div>
+</div>
+</div>
+<div class="toast-stack" id="toastStack"></div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

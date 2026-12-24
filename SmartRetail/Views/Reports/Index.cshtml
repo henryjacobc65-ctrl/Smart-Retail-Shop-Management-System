@@ -1,0 +1,66 @@
+@model SmartRetail.Models.ReportsViewModel
+<div class="sr-card mb-3"><div class="sr-card-b">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label">From date</label>
+      <input type="date" name="from" class="form-control" value="@(Model.From?.ToString("yyyy-MM-dd"))" /></div>
+    <div class="col-md-3"><label class="form-label">To date</label>
+      <input type="date" name="to" class="form-control" value="@(Model.To?.ToString("yyyy-MM-dd"))" /></div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-teal flex-fill"><i class="fa-solid fa-filter me-1"></i>Apply</button>
+      <a asp-action="Index" class="btn btn-ghost flex-fill">Reset</a>
+    </div>
+    <div class="col-md-3">
+      <a asp-action="ExportCsv" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-to="@Model.To?.ToString("yyyy-MM-dd")"
+         class="btn btn-amber w-100"><i class="fa-solid fa-file-csv me-1"></i>Export CSV</a>
+    </div>
+  </form>
+</div></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#0F5257"><div class="stat-ic" style="background:#EAF4F3;color:#0F5257"><i class="fa-solid fa-indian-rupee-sign"></i></div><div><div class="stat-num">Rs@(Model.Revenue.ToString("N0"))</div><div class="stat-lbl">Total Revenue</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#E8A33D"><div class="stat-ic" style="background:#FDF0D9;color:#9A6200"><i class="fa-solid fa-receipt"></i></div><div><div class="stat-num">@Model.Orders</div><div class="stat-lbl">Total Orders</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#1565C0"><div class="stat-ic" style="background:#E7F0FD;color:#1565C0"><i class="fa-solid fa-cart-shopping"></i></div><div><div class="stat-num">Rs@(Model.AvgOrder.ToString("N0"))</div><div class="stat-lbl">Avg Order Value</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#2E7D32"><div class="stat-ic" style="background:#E6F4EA;color:#1B7A3D"><i class="fa-solid fa-arrow-trend-up"></i></div><div><div class="stat-num">@(Model.GrowthPct >= 0 ? "+" : "")@Model.GrowthPct%</div><div class="stat-lbl">Growth (month)</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="sr-card"><div class="sr-card-h"><h5>Daily Sales</h5><span class="sr-badge badge-pay">Last 7 days</span></div><div class="sr-card-b"><div style="height:250px"><canvas id="revChart"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="sr-card"><div class="sr-card-h"><h5>Category Share</h5></div><div class="sr-card-b"><div style="height:250px;display:flex;justify-content:center"><canvas id="repCatChart"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="sr-card"><div class="sr-card-h"><h5>Top Selling Products</h5></div><div class="p-2">
+    @if(!Model.TopProducts.Any()){<div class="empty"><i class="fa-solid fa-ranking-star"></i><strong>No Sales Data</strong><br/>Complete a sale to rank products.</div>}
+    @foreach(var p in Model.TopProducts){
+      <div class="d-flex align-items-center gap-2 p-2" style="border-bottom:1px dashed var(--line)"><span class="p-icon" style="background:@p.Color"><i class="fa-solid @p.Icon"></i></span><div style="flex:1"><div style="font-weight:700;font-size:13.2px">@p.Name</div><div style="font-size:12px;color:#8A94A6">@p.CategoryName &middot; @p.Qty sold</div></div><strong>Rs@(p.Revenue.ToString("N0"))</strong></div>}
+  </div></div></div>
+  <div class="col-lg-6"><div class="sr-card"><div class="sr-card-h"><h5>Revenue Summary</h5></div><div class="sr-card-b">
+    <div class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--line)"><span>Daily Sales (avg)</span><strong>Rs@(Model.AvgDailySales.ToString("N0"))</strong></div>
+    <div class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--line)"><span>Weekly Sales</span><strong>Rs@(Model.WeekSales.ToString("N0"))</strong></div>
+    <div class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--line)"><span>Monthly Sales</span><strong>Rs@(Model.MonthSales.ToString("N0"))</strong></div>
+    <div class="d-flex justify-content-between py-2"><span>Best Day</span><span class="sr-badge badge-in">@Model.BestDay</span></div>
+    <button class="btn btn-ghost w-100 mt-2" onclick="window.print()"><i class="fa-solid fa-print me-2"></i>Print Report</button>
+  </div></div></div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-lg-5"><div class="sr-card"><div class="sr-card-h"><h5>Stock Report</h5><a asp-controller="Inventory" asp-action="Index" class="btn btn-sm btn-ghost">Open Inventory</a></div><div class="sr-card-b">
+    <div class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--line)"><span>Total Units in Stock</span><strong>@Model.TotalUnits.ToString("N0")</strong></div>
+    <div class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--line)"><span>Stock Value (at cost)</span><strong>Rs@(Model.StockValue.ToString("N0"))</strong></div>
+    <div class="d-flex justify-content-between py-2" style="border-bottom:1px dashed var(--line)"><span>Low Stock Items</span><span class="sr-badge badge-low">@Model.LowStockCount</span></div>
+    <div class="d-flex justify-content-between py-2"><span>Out of Stock Items</span><span class="sr-badge badge-out">@Model.OutOfStockCount</span></div>
+  </div></div></div>
+  <div class="col-lg-7"><div class="sr-card"><div class="sr-card-h"><h5>Purchase Report</h5>
+    <span class="sr-badge badge-pay">@Model.PurchaseCount records &middot; Rs@(Model.PurchaseTotal.ToString("N0"))</span></div>
+    <div class="tbl-wrap"><table class="sr-table"><thead><tr><th>Purchase</th><th>Supplier</th><th>Date</th><th>Items</th><th>Total</th></tr></thead>
+    <tbody>
+    @if(!Model.RecentPurchases.Any()){<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-truck-ramp-box"></i><strong>No Purchases Yet</strong><br/>Record a purchase to see this report.</div></td></tr>}
+    @foreach(var p in Model.RecentPurchases){
+      <tr><td style="font-weight:700">P-@p.Id.ToString("D3")</td><td>@(string.IsNullOrWhiteSpace(p.SupplierName) ? "-" : p.SupplierName)</td>
+      <td style="color:#8A94A6">@p.Date.ToString("dd MMM yyyy")</td><td>@p.ItemCount</td>
+      <td style="font-weight:700">Rs@(p.TotalAmount.ToString("N0"))</td></tr>}
+    </tbody></table></div>
+  </div></div>
+</div>
+<script id="reportData" type="application/json">
+@Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+    daily = Model.DailySales.Select(d => new { label = d.Label, value = d.Value }),
+    monthly = Model.MonthlySales.Select(d => new { label = d.Label, value = d.Value }),
+    cats = Model.CategoryShare.Select(d => new { label = d.Label, value = d.Value })
+}))
+</script>
+@section Scripts{<script src="~/js/reports.js" asp-append-version="true"></script>}

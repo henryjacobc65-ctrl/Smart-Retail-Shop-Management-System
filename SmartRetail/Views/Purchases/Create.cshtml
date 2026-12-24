@@ -1,0 +1,26 @@
+@{ var sups=(List<SmartRetail.Models.Supplier>)ViewBag.Suppliers; var prods=(List<SmartRetail.Models.Product>)ViewBag.Products; }
+<div class="sr-card" style="max-width:820px"><div class="sr-card-h"><h5>New Purchase</h5></div>
+<div class="sr-card-b"><form method="post" asp-action="Create" id="purForm">
+@Html.AntiForgeryToken()
+<div class="row g-3 mb-2">
+<div class="col-md-6"><label class="form-label">Supplier</label><select name="supplierId" class="form-select"><option value="">-- Walk-in / None --</option>@foreach(var s in sups){<option value="@s.Id">@s.Name</option>}</select></div>
+</div>
+<div id="purRows">
+<div class="row g-2 align-items-end pur-row mb-2">
+<div class="col-md-5"><label class="form-label">Product</label><select name="productIds" class="form-select" required>@foreach(var p in prods){<option value="@p.Id">@p.Name (Rs@(p.PurchasePrice.ToString("N0")))</option>}</select></div>
+<div class="col-md-3"><label class="form-label">Qty</label><input name="quantities" type="number" min="1" value="10" class="form-control" required /></div>
+<div class="col-md-3"><label class="form-label">Unit Cost Rs</label><input name="costs" type="number" min="0" step="0.01" value="50" class="form-control" required /></div>
+<div class="col-md-1"><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('.pur-row').remove()"><i class="fa-solid fa-trash-can"></i></button></div>
+</div>
+</div>
+<button type="button" class="btn btn-ghost btn-sm mb-3" id="addRow"><i class="fa-solid fa-plus me-1"></i> Add Row</button>
+<div class="d-flex gap-2"><a asp-action="Index" class="btn btn-ghost flex-fill">Cancel</a><button class="btn btn-teal flex-fill" type="submit"><i class="fa-solid fa-floppy-disk me-1"></i> Save Purchase</button></div>
+</form></div></div>
+@section Scripts{<script>
+document.getElementById('addRow').addEventListener('click', function(){
+  var first = document.querySelector('.pur-row');
+  var clone = first.cloneNode(true);
+  clone.querySelectorAll('input').forEach(function(i){ i.value = i.name === 'quantities' ? 10 : 50; });
+  document.getElementById('purRows').appendChild(clone);
+});
+</script>}

@@ -1,0 +1,27 @@
+@model List<SmartRetail.Models.Product>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#0F5257"><div class="stat-ic" style="background:#EAF4F3;color:#0F5257"><i class="fa-solid fa-boxes-stacked"></i></div><div><div class="stat-num">@ViewBag.TotalUnits</div><div class="stat-lbl">Total Units</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#E8A33D"><div class="stat-ic" style="background:#FDF0D9;color:#9A6200"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="stat-num">@ViewBag.Low</div><div class="stat-lbl">Low Stock</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#B42318"><div class="stat-ic" style="background:#FDE8E8;color:#B42318"><i class="fa-solid fa-ban"></i></div><div><div class="stat-num">@ViewBag.Out</div><div class="stat-lbl">Out of Stock</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#2E7D32"><div class="stat-ic" style="background:#E6F4EA;color:#1B7A3D"><i class="fa-solid fa-indian-rupee-sign"></i></div><div><div class="stat-num">Rs@(((decimal)ViewBag.Value).ToString("N0"))</div><div class="stat-lbl">Stock Value</div></div></div></div>
+</div>
+<div class="sr-card mb-3"><div class="sr-card-b"><form method="get" class="row g-2 align-items-end">
+  <div class="col-md-6"><label class="form-label">Search product</label><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search..." /></div>
+  <div class="col-md-4"><label class="form-label">Status</label><select name="status" class="form-select"><option>All</option><option selected="@(ViewBag.Status=="In Stock")">In Stock</option><option selected="@(ViewBag.Status=="Low Stock")">Low Stock</option><option selected="@(ViewBag.Status=="Out of Stock")">Out of Stock</option></select></div>
+  <div class="col-md-2"><button class="btn btn-teal w-100">Filter</button></div>
+</form></div></div>
+<div class="sr-card"><div class="tbl-wrap"><table class="sr-table"><thead><tr><th>Product</th><th>Category</th><th>Current</th><th>Minimum</th><th>Status</th><th>Updated</th><th style="text-align:right">Action</th></tr></thead>
+<tbody>
+@foreach(var p in Model){<tr>
+<td><div class="d-flex align-items-center gap-2"><span class="p-icon" style="background:@p.Color"><i class="fa-solid @p.Icon"></i></span><strong>@p.Name</strong></div></td>
+<td><span class="sr-badge badge-pay">@p.CategoryName</span></td><td><strong>@p.Stock</strong></td><td>@p.MinStock</td>
+<td>@if(p.Status=="In Stock"){<span class="sr-badge badge-in">In Stock</span>}else if(p.Status=="Low Stock"){<span class="sr-badge badge-low">Low Stock</span>}else{<span class="sr-badge badge-out">Out of Stock</span>}</td>
+<td style="color:#8A94A6">@p.LastUpdated.ToString("dd MMM")</td>
+<td style="text-align:right"><button class="btn btn-sm btn-amber" data-bs-toggle="modal" data-bs-target="#rs-@p.Id">Restock</button></td></tr>
+<div class="modal fade" id="rs-@p.Id" tabindex="-1"><div class="modal-dialog modal-sm"><form asp-action="Restock" method="post" class="modal-content">
+<input type="hidden" name="id" value="@p.Id" />
+<div class="modal-header"><h5 class="modal-title">Restock @p.Name</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><label class="form-label">Quantity to add</label><input name="qty" type="number" min="1" value="20" class="form-control" required /></div>
+<div class="modal-footer"><button class="btn btn-ghost" data-bs-dismiss="modal" type="button">Cancel</button><button class="btn btn-teal" type="submit">Add Stock</button></div>
+</form></div></div>}
+</tbody></table></div></div>

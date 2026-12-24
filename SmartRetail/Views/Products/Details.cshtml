@@ -1,0 +1,14 @@
+@model SmartRetail.Models.Product
+<div class="row g-3">
+<div class="col-lg-8"><div class="sr-card"><div class="sr-card-b d-flex gap-3 align-items-center">
+  <span class="p-icon" style="background:@Model.Color;width:64px;height:64px;font-size:26px;border-radius:16px"><i class="fa-solid @Model.Icon"></i></span>
+  <div><h3 style="margin:0">@Model.Name</h3><p style="color:#8A94A6;margin:2px 0">@Model.Sku &middot; @Model.CategoryName &middot; @Model.Supplier</p>
+  <div>@if(Model.Status=="In Stock"){<span class="sr-badge badge-in">In Stock</span>}else if(Model.Status=="Low Stock"){<span class="sr-badge badge-low">Low Stock</span>}else{<span class="sr-badge badge-out">Out of Stock</span>}</div></div>
+</div><div class="sr-card-b" style="border-top:1px solid var(--line)"><strong>Description</strong><p style="color:#5b6572">@Model.Description</p></div></div></div>
+<div class="col-lg-4"><div class="sr-card"><div class="sr-card-h"><h5>Price & Stock</h5></div><div class="sr-card-b">
+  <div class="d-flex justify-content-between py-1"><span>Selling Price</span><strong>Rs@(Model.SellingPrice.ToString("N0"))</strong></div>
+  <div class="d-flex justify-content-between py-1"><span>Purchase Price</span><strong>Rs@(Model.PurchasePrice.ToString("N0"))</strong></div>
+  <div class="d-flex justify-content-between py-1"><span>Stock</span><strong>@Model.Stock (min @Model.MinStock)</strong></div>
+  <div class="d-flex gap-2 mt-3"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-teal flex-fill">Edit</a><a asp-action="Index" class="btn btn-ghost flex-fill">Back</a></div>
+</div></div></div>
+</div>

@@ -1,0 +1,10 @@
+@model List<SmartRetail.Models.Purchase>
+<div class="sr-card mb-3"><div class="sr-card-b d-flex gap-2 flex-wrap align-items-center">
+  <div style="flex:1;min-width:200px"><strong>Total Purchases: Rs@(Model.Sum(p => p.TotalAmount).ToString("N0"))</strong> <span style="color:#8A94A6">(@Model.Count records)</span></div>
+  @if (User.IsInRole("Admin")) { <a asp-action="Create" class="btn btn-teal"><i class="fa-solid fa-plus me-1"></i> New Purchase</a> }
+</div></div>
+<div class="sr-card"><div class="tbl-wrap"><table class="sr-table"><thead><tr><th>ID</th><th>Supplier</th><th>Date</th><th>Items</th><th>Total</th><th style="text-align:right">Action</th></tr></thead>
+<tbody>
+@if(!Model.Any()){<tr><td colspan="6"><div class="empty"><i class="fa-solid fa-truck-ramp-box"></i><strong>No Purchases Yet</strong><br/>Record your first supplier purchase.<br/>@if (User.IsInRole("Admin")) { <a asp-action="Create" class="btn btn-sm btn-teal mt-2">New Purchase</a> }</div></td></tr>}
+@foreach(var p in Model){<tr><td style="color:#8A94A6">P-@p.Id.ToString("D3")</td><td><strong>@(string.IsNullOrWhiteSpace(p.SupplierName) ? (p.Supplier?.Name ?? "-") : p.SupplierName)</strong></td><td style="color:#8A94A6">@p.Date.ToString("dd MMM yyyy, hh:mm tt")</td><td>@p.ItemCount</td><td style="font-weight:700">Rs@(p.TotalAmount.ToString("N0"))</td><td style="text-align:right"><a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-ghost"><i class="fa-regular fa-eye"></i> View</a></td></tr>}
+</tbody></table></div></div>

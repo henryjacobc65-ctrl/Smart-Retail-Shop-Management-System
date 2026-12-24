@@ -1,0 +1,10 @@
+@model SmartRetail.Models.Sale
+<div class="sr-card" style="max-width:560px"><div class="sr-card-h"><h5>@Model.InvoiceNo</h5>@if(Model.Status=="Completed"){<span class="sr-badge badge-in">Completed</span>}else{<span class="sr-badge badge-low">Pending</span>}</div>
+<div class="sr-card-b">
+<div class="d-flex justify-content-between py-1"><span>Customer</span><strong>@Model.CustomerName</strong></div>
+<div class="d-flex justify-content-between py-1"><span>Date</span><strong>@Model.Date.ToString("dd MMM yyyy, hh:mm tt")</strong></div>
+<div class="d-flex justify-content-between py-1"><span>Items</span><strong>@Model.ItemCount</strong></div>
+<div class="d-flex justify-content-between py-1"><span>Payment</span><span class="sr-badge badge-pay">@Model.PaymentMethod</span></div>
+<hr/><div class="d-flex justify-content-between"><span>Total Amount</span><strong style="font-size:20px">Rs@(Model.Amount.ToString("N0"))</strong></div>
+<a asp-action="Index" class="btn btn-ghost w-100 mt-3">Back to Sales</a>
+</div></div>

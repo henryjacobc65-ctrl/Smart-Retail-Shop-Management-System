@@ -1,0 +1,59 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Login - Smart Retail Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/responsive.css" asp-append-version="true" />
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-left">
+    <div style="position:relative;z-index:1;max-width:440px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:26px">
+        <div class="brand-mark" style="background:var(--amber);color:#1B2430"><i class="fa-solid fa-store"></i></div>
+        <div><div class="brand-font" style="font-size:20px;font-weight:700">Smart Retail</div><div style="color:#9AA6B8;font-size:13px">Smart Retail Store</div></div>
+      </div>
+      <h1 class="brand-font" style="font-size:34px;line-height:1.15;margin-bottom:12px">Retail management,<br/>made simple.</h1>
+      <p style="color:#B9C3D2;font-size:14.5px">Billing, inventory, customers and reports — one clean dashboard for your entire store.</p>
+      <div class="d-flex gap-2 mt-4" style="flex-wrap:wrap">
+        <span class="sr-badge" style="background:rgba(255,255,255,.1);color:#fff"><i class="fa-solid fa-cash-register me-1"></i> Fast POS</span>
+        <span class="sr-badge" style="background:rgba(255,255,255,.1);color:#fff"><i class="fa-solid fa-boxes-stacked me-1"></i> Live stock</span>
+        <span class="sr-badge" style="background:rgba(255,255,255,.1);color:#fff"><i class="fa-solid fa-chart-line me-1"></i> Reports</span>
+      </div>
+    </div>
+  </div>
+  <div class="login-page">
+    <form class="login-card" method="post" asp-controller="Home" asp-action="Login" id="loginForm" novalidate>
+      <div class="text-center mb-3">
+        <div class="brand-mark mx-auto mb-2"><i class="fa-solid fa-store"></i></div>
+        <h2 class="brand-font" style="font-size:22px;margin:0">Welcome back</h2>
+        <p style="color:#8A94A6;font-size:13.5px">Sign in to Smart Retail Store</p>
+      </div>
+      @if (TempData["Success"] != null) { <div class="alert alert-success" style="border-radius:12px">@TempData["Success"]</div> }
+      @if (TempData["Error"] != null) { <div class="alert alert-danger" style="border-radius:12px">@TempData["Error"]</div> }
+      <div class="mb-3"><label class="form-label">Email / Username</label>
+        <input name="email" type="email" class="form-control" value="admin@smartretail.in" required placeholder="admin@smartretail.in" /></div>
+      <div class="mb-2"><label class="form-label">Enter Password</label>
+        <div class="input-group"><input id="pw" name="password" type="password" class="form-control" value="admin123" required placeholder="Enter password" />
+        <button type="button" class="btn btn-ghost" data-pw-toggle="pw"><i class="fa-solid fa-eye"></i></button></div></div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <label style="font-size:13px"><input type="checkbox" checked /> Remember me</label>
+        <a href="#" style="font-size:13px;color:var(--teal);font-weight:600">Forgot password?</a></div>
+      <button class="btn btn-teal w-100 py-2" type="submit"><i class="fa-solid fa-right-to-bracket me-2"></i>Login to Dashboard</button>
+      <div class="mt-3 p-2" style="background:#F7F5F1;border-radius:10px;font-size:12px;color:#5b6572">
+        <strong>Demo accounts</strong><br />
+        Admin &mdash; admin@smartretail.in / admin123<br />
+        Staff &mdash; staff@smartretail.in / staff123
+      </div>
+    </form>
+  </div>
+</div>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

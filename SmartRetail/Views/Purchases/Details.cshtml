@@ -1,0 +1,9 @@
+@model SmartRetail.Models.Purchase
+<div class="sr-card" style="max-width:640px"><div class="sr-card-h"><h5>Purchase P-@Model.Id.ToString("D3")</h5><span class="sr-badge badge-pay">@Model.Date.ToString("dd MMM yyyy")</span></div>
+<div class="sr-card-b">
+<div class="d-flex justify-content-between py-1"><span>Supplier</span><strong>@(string.IsNullOrWhiteSpace(Model.SupplierName) ? (Model.Supplier?.Name ?? "-") : Model.SupplierName)</strong></div>
+<hr/>
+@foreach(var i in Model.Items){<div class="d-flex justify-content-between py-1"><span>@i.ProductName x @i.Quantity</span><strong>Rs@((i.Quantity * i.UnitCost).ToString("N0"))</strong></div>}
+<hr/><div class="d-flex justify-content-between"><span>Total</span><strong style="font-size:20px">Rs@(Model.TotalAmount.ToString("N0"))</strong></div>
+<a asp-action="Index" class="btn btn-ghost w-100 mt-3">Back to Purchases</a>
+</div></div>

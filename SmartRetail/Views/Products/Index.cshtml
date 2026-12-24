@@ -1,0 +1,59 @@
+@model List<SmartRetail.Models.Product>
+@{ var cats = (List<SmartRetail.Models.Category>)ViewBag.Categories; }
+<div class="sr-card mb-3"><div class="sr-card-b" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <form method="get" class="d-flex gap-2" style="flex:1;min-width:240px">
+    <div class="search-pill" style="flex:1"><i class="fa-solid fa-magnifying-glass"></i>
+      <input name="search" value="@ViewBag.Search" placeholder="Search products or SKU..." /></div>
+    <select name="category" class="form-select" style="max-width:180px" onchange="this.form.submit()">
+      <option value="All">All Categories</option>
+      @foreach(var c in cats){<option value="@c.Name" selected="@(ViewBag.Category==c.Name)">@c.Name</option>}
+    </select>
+    <button class="btn btn-ghost">Search</button>
+  </form>
+  @if (User.IsInRole("Admin")) { <a asp-action="Create" class="btn btn-teal"><i class="fa-solid fa-plus me-1"></i> Add Product</a> }
+</div></div>
+<div class="sr-card">
+  <div class="tbl-wrap"><table class="sr-table"><thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+  <tbody>
+  @if(!Model.Any()){<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-box-open"></i><strong>No Products Found</strong><br/>There are no products matching your search.<br/><a asp-action="Index" class="btn btn-sm btn-teal mt-2">Clear Search</a></div></td></tr>}
+  @foreach(var p in Model){
+    <tr>
+      <td style="color:#8A94A6">#@p.Id.ToString("D3")</td>
+      <td><div class="d-flex align-items-center gap-2"><span class="p-icon" style="background:@p.Color"><i class="fa-solid @p.Icon"></i></span>
+        <div><div style="font-weight:700">@p.Name</div><div style="font-size:12px;color:#8A94A6">@p.Sku</div></div></div></td>
+      <td><span class="sr-badge badge-pay">@p.CategoryName</span></td>
+      <td style="font-weight:700">Rs@(p.SellingPrice.ToString("N0"))</td>
+      <td>@p.Stock</td>
+      <td>@if(p.Status=="In Stock"){<span class="sr-badge badge-in">In Stock</span>}else if(p.Status=="Low Stock"){<span class="sr-badge badge-low">Low Stock</span>}else{<span class="sr-badge badge-out">Out of Stock</span>}</td>
+      <td style="text-align:right;white-space:nowrap">
+        <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-ghost"><i class="fa-regular fa-eye"></i></a>
+        @if (User.IsInRole("Admin"))
+        {
+        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-ghost"><i class="fa-solid fa-pen"></i></a>
+        <form asp-action="Delete" asp-route-id="@p.Id" method="post" data-confirm="Are you sure you want to delete this product?" style="display:inline">
+          @Html.AntiForgeryToken()
+          <button class="btn btn-sm btn-ghost text-danger"><i class="fa-solid fa-trash-can"></i></button></form>
+        }
+      </td>
+    </tr>}
+  </tbody></table></div>
+  @{ int pg = (int)ViewBag.Page; int totalPages = (int)ViewBag.TotalPages; int totalCount = (int)ViewBag.TotalCount;
+     string cat = (string)ViewBag.Category ?? "All"; string srch = (string)ViewBag.Search ?? ""; }
+  <div class="d-flex justify-content-between align-items-center p-3 flex-wrap gap-2" style="border-top:1px solid var(--line);font-size:13px;color:#8A94A6">
+    <span>Showing @Model.Count of @totalCount product(s) &middot; page @pg of @totalPages</span>
+    @if(totalPages > 1)
+    {
+      <nav><ul class="pagination pagination-sm mb-0">
+      <li class="page-item @(pg <= 1 ? "disabled" : "")">
+        <a class="page-link" asp-action="Index" asp-route-page="@(pg - 1)" asp-route-search="@srch" asp-route-category="@cat">Prev</a></li>
+      @for(int i = 1; i <= totalPages; i++)
+      {
+        <li class="page-item @(i == pg ? "active" : "")">
+          <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@srch" asp-route-category="@cat">@i</a></li>
+      }
+      <li class="page-item @(pg >= totalPages ? "disabled" : "")">
+        <a class="page-link" asp-action="Index" asp-route-page="@(pg + 1)" asp-route-search="@srch" asp-route-category="@cat">Next</a></li>
+      </ul></nav>
+    }
+  </div>
+</div>

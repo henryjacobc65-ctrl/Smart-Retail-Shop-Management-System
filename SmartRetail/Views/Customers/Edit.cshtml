@@ -1,0 +1,14 @@
+@model SmartRetail.Models.Customer
+<div class="sr-card" style="max-width:640px"><div class="sr-card-h"><h5>Edit Customer</h5></div>
+<div class="sr-card-b"><form method="post" asp-action="Edit">
+@Html.AntiForgeryToken()
+<input type="hidden" asp-for="Id" />
+<div class="row g-3">
+<div class="col-md-6"><label class="form-label">Full Name *</label><input asp-for="Name" class="form-control" required /><span asp-validation-for="Name" class="text-danger"></span></div>
+<div class="col-md-6"><label class="form-label">Phone *</label><input asp-for="Phone" class="form-control" required /><span asp-validation-for="Phone" class="text-danger"></span></div>
+<div class="col-md-6"><label class="form-label">Email</label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+<div class="col-md-6"><label class="form-label">Address</label><input asp-for="Address" class="form-control" /></div>
+</div>
+<div class="d-flex gap-2 mt-3"><a asp-action="Index" class="btn btn-ghost flex-fill">Cancel</a><button class="btn btn-teal flex-fill" type="submit">Save Customer</button></div>
+</form></div></div>
+@section Scripts{<partial name="_ValidationScriptsPartial" />}

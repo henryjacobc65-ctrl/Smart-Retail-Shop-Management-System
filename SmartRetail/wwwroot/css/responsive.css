@@ -1,0 +1,13 @@
+@media(max-width:992px){
+  .sidebar{transform:translateX(-100%)}
+  body.side-open .sidebar{transform:none}
+  body.side-open #sidebarOverlay{display:block}
+  .main-wrap{margin-left:0}
+  .pos-grid{grid-template-columns:1fr}
+  .login-wrap{grid-template-columns:1fr}
+  .login-left{display:none}
+  .content{padding:16px 14px 34px}
+  .topbar{padding:10px 14px}
+  .search-pill{min-width:0;flex:1}
+}
+@media(min-width:993px){#btnSidebar{display:none}}

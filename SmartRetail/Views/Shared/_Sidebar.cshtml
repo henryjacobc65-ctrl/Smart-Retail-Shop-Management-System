@@ -1,0 +1,18 @@
+@functions { string Active(string c) => string.Equals(ViewContext.RouteData.Values["controller"]?.ToString(), c, System.StringComparison.OrdinalIgnoreCase) ? "active" : ""; }
+<nav class="side-nav">
+<div class="nav-label">Main Menu</div>
+<a class="side-link @Active("Home")" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+<a class="side-link @Active("Billing")" asp-controller="Billing" asp-action="Index"><i class="fa-solid fa-cash-register"></i> Billing / POS</a>
+<a class="side-link @Active("Sales")" asp-controller="Sales" asp-action="Index"><i class="fa-solid fa-receipt"></i> Sales</a>
+<div class="nav-label">Catalog</div>
+<a class="side-link @Active("Products")" asp-controller="Products" asp-action="Index"><i class="fa-solid fa-box-open"></i> Products</a>
+<a class="side-link @Active("Categories")" asp-controller="Categories" asp-action="Index"><i class="fa-solid fa-layer-group"></i> Categories</a>
+<a class="side-link @Active("Inventory")" asp-controller="Inventory" asp-action="Index"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a>
+<a class="side-link @Active("Customers")" asp-controller="Customers" asp-action="Index"><i class="fa-solid fa-users"></i> Customers</a>
+<div class="nav-label">Purchasing</div>
+<a class="side-link @Active("Suppliers")" asp-controller="Suppliers" asp-action="Index"><i class="fa-solid fa-truck"></i> Suppliers</a>
+<a class="side-link @Active("Purchases")" asp-controller="Purchases" asp-action="Index"><i class="fa-solid fa-truck-ramp-box"></i> Purchases</a>
+<div class="nav-label">Insights</div>
+<a class="side-link @Active("Reports")" asp-controller="Reports" asp-action="Index"><i class="fa-solid fa-chart-line"></i> Reports</a>
+<a class="side-link @Active("Settings")" asp-controller="Settings" asp-action="Index"><i class="fa-solid fa-gear"></i> Settings</a>
+</nav>

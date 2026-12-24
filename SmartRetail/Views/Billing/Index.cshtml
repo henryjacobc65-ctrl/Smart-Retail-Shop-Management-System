@@ -1,0 +1,57 @@
+@model List<SmartRetail.Models.Product>
+@{ var cats=(List<SmartRetail.Models.Category>)ViewBag.Categories; var custs=(List<SmartRetail.Models.Customer>)ViewBag.Customers; }
+<div class="pos-grid">
+  <div class="sr-card">
+    <div class="sr-card-b d-flex gap-2 flex-wrap align-items-center" style="padding-bottom:12px">
+      <div class="search-pill" style="flex:1;min-width:200px"><i class="fa-solid fa-magnifying-glass"></i><input id="posSearch" placeholder="Search products..." /></div>
+      <div class="d-flex gap-2" style="flex-wrap:wrap">
+        <button class="pay-opt active" data-cat="All" style="flex:none;padding:7px 14px">All</button>
+        @foreach(var c in cats){<button class="pay-opt" data-cat="@c.Name" style="flex:none;padding:7px 14px">@c.Name</button>}
+      </div>
+    </div>
+    <div class="sr-card-b" style="padding-top:0">
+      <div id="posGrid" class="row g-2 mt-1">
+      @foreach(var p in Model){
+        <div class="col-6 col-md-4 col-xl-3" data-pcat="@p.CategoryName" data-pname="@p.Name">
+          <div class="prod-card" data-add="@p.Id" data-name="@p.Name" data-price="@p.SellingPrice" data-stock="@p.Stock">
+            <span class="p-icon" style="background:@p.Color"><i class="fa-solid @p.Icon"></i></span>
+            <div style="font-weight:700;font-size:12.8px;line-height:1.3;min-height:34px">@p.Name</div>
+            <div style="font-size:11.5px;color:#8A94A6">@p.CategoryName</div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+              <strong style="color:var(--teal)">Rs@(p.SellingPrice.ToString("N0"))</strong>
+              @if(p.Stock<=0){<span class="sr-badge badge-out">Out</span>}else if(p.Stock<=p.MinStock){<span class="sr-badge badge-low">@p.Stock left</span>}else{<span class="sr-badge badge-in">@p.Stock</span>}
+            </div>
+          </div>
+        </div>}
+      </div>
+    </div>
+  </div>
+  <div class="sr-card" style="position:sticky;top:76px">
+    <div class="sr-card-h"><h5><i class="fa-solid fa-cart-shopping me-2" style="color:var(--teal)"></i>Current Sale <span class="sr-badge badge-pay" id="cartCount">0</span></h5><button class="btn btn-sm btn-ghost" id="btnClear">Clear</button></div>
+    <div class="sr-card-b">
+      <label class="form-label">Customer (optional)</label>
+      <select id="custId" class="form-select mb-2">
+        <option value="">Walk-in customer</option>
+        @foreach(var c in custs){<option value="@c.Id">@c.Name &middot; @c.Phone</option>}
+      </select>
+      <div id="cartItems" style="max-height:260px;overflow-y:auto"></div>
+      <div class="d-flex gap-2 align-items-center mt-2"><label class="form-label mb-0">Discount %</label><input id="discPct" type="number" min="0" max="50" value="0" class="form-control" style="max-width:90px" /></div>
+      <hr/>
+      <div class="d-flex justify-content-between py-1" style="font-size:13.5px"><span>Subtotal</span><strong id="cartSub">Rs0</strong></div>
+      <div class="d-flex justify-content-between py-1" style="font-size:13.5px"><span>Discount</span><strong id="cartDisc" style="color:#B26A00">-Rs0</strong></div>
+      <div class="d-flex justify-content-between py-1" style="font-size:13.5px"><span>Tax (5% GST)</span><strong id="cartTax">Rs0</strong></div>
+      <div class="d-flex justify-content-between py-2 mt-1" style="border-top:2px solid var(--navy)"><span style="font-weight:800">Grand Total</span><strong id="cartGrand" style="font-size:20px;color:var(--teal-dark)">Rs0</strong></div>
+      <label class="form-label mt-1">Payment Method</label>
+      <div class="d-flex gap-2 mb-3"><div class="pay-opt active" data-pay="Cash"><i class="fa-solid fa-banknote me-1"></i>Cash</div><div class="pay-opt" data-pay="UPI"><i class="fa-solid fa-mobile-screen me-1"></i>UPI</div><div class="pay-opt" data-pay="Card"><i class="fa-solid fa-credit-card me-1"></i>Card</div></div>
+      <input type="hidden" id="payMethod" value="Cash" />
+      <button class="btn btn-amber w-100 py-2" id="btnCheckout" style="font-size:15px"><i class="fa-solid fa-circle-check me-2"></i>Complete Sale</button>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="successModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+  <div style="width:64px;height:64px;border-radius:50%;background:#E6F4EA;color:#1B7A3D;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px"><i class="fa-solid fa-check"></i></div>
+  <h4 class="brand-font">Sale Completed!</h4>
+  <p style="color:#8A94A6">Invoice <strong id="invNo">INV-</strong> &middot; Rs<strong id="invAmt">0</strong></p>
+  <button class="btn btn-teal" data-bs-dismiss="modal">New Sale</button>
+</div></div></div>
+@section Scripts{<script src="~/js/billing.js" asp-append-version="true"></script>}

@@ -1,0 +1,31 @@
+@functions {
+    // "Rajesh Patel" -> "RP" (shown in the avatar circle).
+    string Initials()
+    {
+        var n = User?.Identity?.Name ?? "User";
+        var parts = n.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "U";
+        if (parts.Length == 1) return parts[0].Substring(0, 1).ToUpper();
+        return (parts[0][0].ToString() + parts[1][0].ToString()).ToUpper();
+    }
+    string RoleName() => User?.IsInRole("Admin") == true ? "Admin" : "Staff";
+}
+<div class="topbar">
+<button class="icon-btn" id="btnSidebar"><i class="fa-solid fa-bars"></i></button>
+<div style="flex:1;min-width:0"><h1 class="page-title">@ViewData["PageTitle"]</h1><p class="page-sub">@ViewData["PageSubtitle"]</p></div>
+<form method="get" asp-controller="Products" asp-action="Index" class="search-pill d-none d-md-flex">
+  <i class="fa-solid fa-magnifying-glass"></i><input name="search" placeholder="Search products..." />
+</form>
+<a class="icon-btn" asp-controller="Inventory" asp-action="Index" title="Low stock alerts"><i class="fa-regular fa-bell"></i><span class="dot"></span></a>
+<div class="dropdown">
+<button class="profile-chip" data-bs-toggle="dropdown"><span class="avatar">@Initials()</span><span style="font-weight:700;font-size:13px">@User?.Identity?.Name</span><i class="fa-solid fa-chevron-down" style="font-size:11px;color:#8A94A6"></i></button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li class="px-3 py-2" style="font-size:12px;color:#8A94A6">Signed in as <strong>@RoleName()</strong></li>
+<li><hr class="dropdown-divider" /></li>
+<li><a class="dropdown-item" asp-controller="Settings" asp-action="Index"><i class="fa-solid fa-user me-2"></i>Profile</a></li>
+<li><a class="dropdown-item" asp-controller="Settings" asp-action="Index"><i class="fa-solid fa-gear me-2"></i>Settings</a></li>
+<li><hr class="dropdown-divider" /></li>
+<li><a class="dropdown-item text-danger" asp-controller="Home" asp-action="Logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</a></li>
+</ul>
+</div>
+</div>

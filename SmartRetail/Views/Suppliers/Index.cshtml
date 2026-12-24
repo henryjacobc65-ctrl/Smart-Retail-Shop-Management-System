@@ -1,0 +1,20 @@
+@model List<SmartRetail.Models.Supplier>
+<div class="sr-card mb-3"><div class="sr-card-b d-flex gap-2 flex-wrap">
+  <form method="get" class="d-flex gap-2" style="flex:1;min-width:240px"><div class="search-pill" style="flex:1"><i class="fa-solid fa-magnifying-glass"></i><input name="search" value="@ViewBag.Search" placeholder="Search name or phone..." /></div><button class="btn btn-ghost">Search</button></form>
+  @if (User.IsInRole("Admin")) { <a asp-action="Create" class="btn btn-teal"><i class="fa-solid fa-plus me-1"></i> Add Supplier</a> }
+</div></div>
+<div class="sr-card"><div class="tbl-wrap"><table class="sr-table"><thead><tr><th>ID</th><th>Supplier</th><th>Phone</th><th>Email</th><th>Address</th><th style="text-align:right">Actions</th></tr></thead>
+<tbody>
+@if(!Model.Any()){<tr><td colspan="6"><div class="empty"><i class="fa-solid fa-truck"></i><strong>No Suppliers Found</strong><br/>Try a different search.<br/><a asp-action="Index" class="btn btn-sm btn-teal mt-2">Clear Search</a></div></td></tr>}
+@foreach(var s in Model){
+<tr><td style="color:#8A94A6">S-@s.Id.ToString("D3")</td>
+<td><div class="d-flex align-items-center gap-2"><span class="avatar-sm" style="background:#0F5257"><i class="fa-solid fa-truck"></i></span><strong>@s.Name</strong></div></td>
+<td>@s.Phone</td><td style="color:#8A94A6">@s.Email</td><td style="color:#8A94A6">@s.Address</td>
+<td style="text-align:right;white-space:nowrap">
+@if (User.IsInRole("Admin"))
+{
+<a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-ghost"><i class="fa-solid fa-pen"></i></a>
+<form asp-action="Delete" asp-route-id="@s.Id" method="post" data-confirm="Delete supplier '@s.Name'?" style="display:inline">@Html.AntiForgeryToken()<button class="btn btn-sm btn-ghost text-danger"><i class="fa-solid fa-trash-can"></i></button></form>
+}
+</td></tr>}
+</tbody></table></div></div>

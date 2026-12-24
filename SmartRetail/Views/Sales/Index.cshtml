@@ -1,0 +1,19 @@
+@model List<SmartRetail.Models.Sale>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#0F5257"><div class="stat-ic" style="background:#EAF4F3;color:#0F5257"><i class="fa-solid fa-indian-rupee-sign"></i></div><div><div class="stat-num">Rs@(((decimal)ViewBag.Total).ToString("N0"))</div><div class="stat-lbl">Total Sales</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#E8A33D"><div class="stat-ic" style="background:#FDF0D9;color:#9A6200"><i class="fa-solid fa-calendar-day"></i></div><div><div class="stat-num">Rs@(((decimal)ViewBag.Today).ToString("N0"))</div><div class="stat-lbl">Today's Sales</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#B26A00"><div class="stat-ic" style="background:#FDF0D9;color:#B26A00"><i class="fa-solid fa-hourglass-half"></i></div><div><div class="stat-num">Rs@(((decimal)ViewBag.Pending).ToString("N0"))</div><div class="stat-lbl">Pending Payments</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card" style="--sc:#2E7D32"><div class="stat-ic" style="background:#E6F4EA;color:#1B7A3D"><i class="fa-solid fa-receipt"></i></div><div><div class="stat-num">@ViewBag.Count</div><div class="stat-lbl">Transactions</div></div></div></div>
+</div>
+<div class="sr-card mb-3"><div class="sr-card-b">
+<form method="get" class="row g-2 align-items-end">
+  <div class="col-md-4"><label class="form-label">Search invoice / customer</label><input name="search" value="@ViewBag.Search" class="form-control" placeholder="INV- or name..." /></div>
+  <div class="col-md-3"><label class="form-label">Payment</label><select name="payment" class="form-select"><option>All</option><option selected="@(ViewBag.Payment=="Cash")">Cash</option><option selected="@(ViewBag.Payment=="UPI")">UPI</option><option selected="@(ViewBag.Payment=="Card")">Card</option></select></div>
+  <div class="col-md-3"><label class="form-label">Status</label><select name="status" class="form-select"><option>All</option><option selected="@(ViewBag.Status=="Completed")">Completed</option><option selected="@(ViewBag.Status=="Pending")">Pending</option></select></div>
+  <div class="col-md-2"><button class="btn btn-teal w-100">Filter</button></div>
+</form></div></div>
+<div class="sr-card"><div class="tbl-wrap"><table class="sr-table"><thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Items</th><th>Amount</th><th>Payment</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+<tbody>
+@if(!Model.Any()){<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-receipt"></i><strong>No Sales Found</strong><br/>Try different filters.<br/><a asp-action="Index" class="btn btn-sm btn-teal mt-2">Clear Filters</a></div></td></tr>}
+@foreach(var s in Model){<tr><td style="font-weight:700">@s.InvoiceNo</td><td>@s.CustomerName</td><td style="color:#8A94A6">@s.Date.ToString("dd MMM, hh:mm tt")</td><td>@s.ItemCount</td><td style="font-weight:700">Rs@(s.Amount.ToString("N0"))</td><td><span class="sr-badge badge-pay">@s.PaymentMethod</span></td><td>@if(s.Status=="Completed"){<span class="sr-badge badge-in">Completed</span>}else{<span class="sr-badge badge-low">Pending</span>}</td><td style="text-align:right"><a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-ghost"><i class="fa-regular fa-eye"></i> View</a></td></tr>}
+</tbody></table></div></div>
