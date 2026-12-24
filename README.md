@@ -114,6 +114,23 @@ The application follows the Model-View-Controller (MVC) architecture.
 
 The main objective of this project is to develop a centralized retail management solution that reduces manual work, improves inventory tracking, simplifies billing operations, and provides useful business insights.
 
+## Screenshots
+
+### Dashboard
+![Dashboard](screenshots/Screenshot%202026-12-24%20233249.png)
+
+### Product Management
+![Products](screenshots/Screenshot%202026-12-24%20233327.png)
+
+### Billing
+![Billing](screenshots/Screenshot%202026-12-24%20233422.png)
+
+### Customer Management
+![Customers](screenshots/Screenshot%202026-12-24%20233433.png)
+
+### Reports
+![Reports](screenshots/Screenshot%202026-12-24%20233511.png)
+
 ## 👨‍💻 Developer
 
 **Henry Jacob C**
